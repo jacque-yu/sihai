@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh" class="l-both">
+<html lang="zh" class="l-zh">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>四海皮带 业务看板 Sihai Belt Sales Desk</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="mark.svg">
+
+<script>try{const t=localStorage.getItem('sh-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1409);--ink:light-dark(#11180c,#e9f0e2);--mut:light-dark(#5b6652,#9fac94);--g:#1f3d0c;--g2:light-dark(#eef4e6,#18240f);--line:light-dark(#dfe6d6,#2a3820);--acc:#e8641c;--card:light-dark(#ffffff,#121c0d);--ok:#2f8a3a;--bad:#c62f1f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -18,21 +19,6 @@ a{color:inherit}pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scr
 .l-both .zh+.en::before{content:" / ";color:var(--mut)}
 .l-both .en{color:var(--mut);font-weight:400}
 .l-both .blk .zh+.en{display:block}.l-both .blk .zh+.en::before{content:""}
-header{background:var(--g);color:#fff;position:sticky;top:0;z-index:5}
-.top{max-width:1240px;margin:auto;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.brand{font:700 18px "Space Grotesk","Noto Sans SC";margin-right:auto}
-.brand small{display:block;font:400 12px "Noto Sans SC";opacity:.75}
-header .en{color:#cfe0bd!important}
-.lang button{background:transparent;color:#fff;border:1px solid #ffffff55;padding:6px 10px;min-height:36px;font:500 13px inherit;cursor:pointer}
-.lang button[aria-pressed=true]{background:#fff;color:var(--g)}
-nav{background:var(--g);border-top:1px solid #ffffff22}
-nav .scroll{max-width:1240px;margin:auto;display:flex;padding:0 8px}
-nav a{flex:none;color:#e6f0da;text-decoration:none;padding:10px 12px;font-size:14px;border-bottom:3px solid transparent;white-space:nowrap}
-nav a.on{color:#fff;border-color:var(--acc);font-weight:700}
-main{max-width:1240px;margin:auto;padding:20px 16px 80px}
-section{display:none}section.on{display:block}
-.hero{background:var(--g);color:#fff;margin:-20px -16px 20px;padding:28px 16px 30px}
-.hero .en{color:#cfe0bd!important}.hero p{max-width:70ch;opacity:.92}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
 .g2{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
@@ -54,10 +40,6 @@ label>input,label>select,label>textarea{margin-top:3px;color:var(--ink)}
 .pill{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--g2);font-size:13px;margin:2px 4px 2px 0}
 .pill.o{background:var(--acc);color:#fff}
 .bar{height:12px;background:var(--g2);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
-.fun{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3em;gap:8px 10px;align-items:center;font-size:14px}
-.fun .bar{height:18px}.fun .bar i{background:var(--g)}
-:root[data-theme=dark] .fun .bar i{background:#6fa84a}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .fun .bar i{background:#6fa84a}}
 .task{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
 .task input{width:22px;height:22px;min-height:0;flex:none;margin-top:3px;accent-color:var(--acc)}
 .task.done>div{opacity:.55;text-decoration:line-through}
@@ -82,14 +64,11 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .mail{white-space:pre-wrap;font:14px/1.55 ui-monospace,Menlo,monospace;background:var(--g2);padding:12px;border-radius:8px}
 .res{font-size:14px}.res td:first-child{font-weight:700;max-width:12em;overflow-wrap:anywhere}
 .note{font-size:13px;color:var(--mut);margin-top:6px}
-.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-top:18px}
-.kpi div{background:#ffffff14;border-radius:10px;padding:12px}
-.kpi b{display:block;font:700 34px/1 "Space Grotesk"}
 .tree ul{margin:4px 0;padding-left:20px}.tree li{margin:2px 0}
 .hi{background:var(--acc);color:#fff;border-radius:4px;padding:0 5px}
 .hi .en{color:#ffe3d1!important}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--g);color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:30}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}.fun{grid-template-columns:minmax(0,7em) minmax(0,1fr) 2.5em}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
 .tlink{flex:1;text-align:left;border:0;background:none;padding:0;min-height:0;font:inherit;color:inherit;cursor:pointer;display:block}
@@ -169,27 +148,209 @@ table.incot{border-collapse:collapse;min-width:760px;font-size:13px}.incot th,.i
 .incot td.cS{background:#f6c3a3}.incot td.cs{background:repeating-linear-gradient(45deg,#f6c3a3 0 4px,#fde7d8 4px 8px)}.incot td.cB{background:#bfe0b0}.incot td.rkR{border-right:4px solid #d11}.incot td.rkL{border-left:4px solid #d11}
 .ilink{font-weight:800;font-size:15px;min-height:30px;padding:2px 10px}.inco-cards details{margin:6px 0}.warnp{color:#9a3b00}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="stylesheet" href="desk.css">
+<script>
+// Localized headings for narrow screens.
+new MutationObserver(()=>{
+ for(const cell of document.querySelectorAll('.stack td:not([data-l])')){
+   let col=0;
+   for(let p=cell.previousElementSibling;p;p=p.previousElementSibling) col+=p.colSpan;
+   const th=cell.closest('table').rows[0].cells[col];
+   const label=lang=>th?.querySelector('.'+lang)?.textContent || th?.textContent || '';
+   cell.dataset.zh=label('zh');
+   cell.dataset.en=label('en');
+   cell.dataset.l=[...new Set([cell.dataset.zh,cell.dataset.en])].join(' / ');
+ }
+}).observe(document,{childList:true,subtree:true});
+</script>
 </head>
 <body>
+<!-- Lucide icons, see lucide-LICENSE.txt -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-layout-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1" />
+  <rect width="7" height="5" x="14" y="3" rx="1" />
+  <rect width="7" height="9" x="14" y="12" rx="1" />
+  <rect width="7" height="5" x="3" y="16" rx="1" /></symbol>
+<symbol id="i-users-round" viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0" />
+  <circle cx="10" cy="8" r="5" />
+  <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" /></symbol>
+<symbol id="i-scan-search" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2" />
+  <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+  <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+  <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+  <circle cx="12" cy="12" r="3" />
+  <path d="m16 16-1.9-1.9" /></symbol>
+<symbol id="i-chart-no-axes-column" viewBox="0 0 24 24"><path d="M5 21v-6" />
+  <path d="M12 21V3" />
+  <path d="M19 21V9" /></symbol>
+<symbol id="i-calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2" />
+  <line x1="8" x2="16" y1="6" y2="6" />
+  <line x1="16" x2="16" y1="14" y2="18" />
+  <path d="M16 10h.01" />
+  <path d="M12 10h.01" />
+  <path d="M8 10h.01" />
+  <path d="M12 14h.01" />
+  <path d="M8 14h.01" />
+  <path d="M12 18h.01" />
+  <path d="M8 18h.01" /></symbol>
+<symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16" />
+  <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></symbol>
+<symbol id="i-graduation-cap" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+  <path d="M22 10v6" />
+  <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></symbol>
+<symbol id="i-notebook-text" viewBox="0 0 24 24"><path d="M2 6h4" />
+  <path d="M2 10h4" />
+  <path d="M2 14h4" />
+  <path d="M2 18h4" />
+  <rect width="16" height="20" x="4" y="2" rx="2" />
+  <path d="M9.5 8h5" />
+  <path d="M9.5 12H16" />
+  <path d="M9.5 16H14" /></symbol>
+<symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></symbol>
+<symbol id="i-languages" viewBox="0 0 24 24"><path d="m5 8 6 6" />
+  <path d="m4 14 6-6 2-3" />
+  <path d="M2 5h12" />
+  <path d="M7 2h1" />
+  <path d="m22 22-5-10-5 10" />
+  <path d="M14 18h6" /></symbol>
+<symbol id="i-boxes" viewBox="0 0 24 24"><path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3z" />
+  <path d="m7 16.5-4.74-2.85" />
+  <path d="m7 16.5 5-3" />
+  <path d="M7 16.5v5.17" />
+  <path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5z" />
+  <path d="m17 16.5-5-3" />
+  <path d="m17 16.5 4.74-2.85" />
+  <path d="M17 16.5v5.17" />
+  <path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0z" />
+  <path d="M12 8 7.26 5.15" />
+  <path d="m12 8 4.74-2.85" />
+  <path d="M12 13.5V8" /></symbol>
+<symbol id="i-panel-left" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M9 3v18" /></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" /></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" />
+  <path d="M12 2v2" />
+  <path d="M12 20v2" />
+  <path d="m4.93 4.93 1.41 1.41" />
+  <path d="m17.66 17.66 1.41 1.41" />
+  <path d="M2 12h2" />
+  <path d="M20 12h2" />
+  <path d="m6.34 17.66-1.41 1.41" />
+  <path d="m19.07 4.93-1.41 1.41" /></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" />
+  <path d="M12 5v14" /></symbol>
+<symbol id="i-calendar-days" viewBox="0 0 24 24"><path d="M8 2v3" />
+  <path d="M16 2v3" />
+  <rect x="3" y="3" width="18" height="18" rx="2" />
+  <path d="M3 9h18" />
+  <path d="M8 13h.01" />
+  <path d="M12 13h.01" />
+  <path d="M16 13h.01" />
+  <path d="M8 17h.01" />
+  <path d="M12 17h.01" />
+  <path d="M16 17h.01" /></symbol>
+<symbol id="i-package-check" viewBox="0 0 24 24"><path d="M12 22V12" />
+  <path d="m16 17 2 2 4-4" />
+  <path d="M21 11.127V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.32-.753" />
+  <path d="M3.29 7 12 12l8.71-5" />
+  <path d="m7.5 4.27 8.997 5.148" /></symbol>
+<symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10" />
+  <path d="M7 17 17 7" /></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" /></symbol>
+<symbol id="i-list-checks" viewBox="0 0 24 24"><path d="M13 5h8" />
+  <path d="M13 12h8" />
+  <path d="M13 19h8" />
+  <path d="m3 17 2 2 4-4" />
+  <path d="m3 7 2 2 4-4" /></symbol>
+<symbol id="i-funnel" viewBox="0 0 24 24"><path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z" /></symbol>
+<symbol id="i-clock-3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <path d="M12 6v6h4" /></symbol>
+<symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M12 3v6" />
+  <path d="M16 17a4 4 0 0 0-8 0" />
+  <path d="m19.07 9.93-1.41 1.41" />
+  <path d="M2 17h2" />
+  <path d="M20 17h2" />
+  <path d="M22 21H2" />
+  <path d="m4.93 9.93 1.41 1.41" />
+  <path d="m9 6 3-3 3 3" /></symbol>
+<symbol id="i-sunset" viewBox="0 0 24 24"><path d="M12 9V3" />
+  <path d="m15 6-3 3-3-3" />
+  <path d="M16 17a4 4 0 0 0-8 0" />
+  <path d="m19.07 9.93-1.41 1.41" />
+  <path d="M2 17h2" />
+  <path d="M20 17h2" />
+  <path d="M22 21H2" />
+  <path d="m4.93 9.93 1.41 1.41" /></symbol>
+<symbol id="i-calendar-range" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" />
+  <path d="M16 2v3" />
+  <path d="M3 9h18" />
+  <path d="M8 2v3" />
+  <path d="M17 13h-6" />
+  <path d="M13 17H7" />
+  <path d="M7 13h.01" />
+  <path d="M17 17h.01" /></symbol>
+<symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" />
+  <path d="M3 5v14a9 3 0 0 0 18 0V5" />
+  <path d="M3 12a9 3 0 0 0 18 0" /></symbol>
+<symbol id="i-cloud-check" viewBox="0 0 24 24"><path d="m17 15-5.5 5.5L9 18" />
+  <path d="M5.516 16.07A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 3.501 7.327" /></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16" />
+  <path d="M4 12h16" />
+  <path d="M4 19h16" /></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" />
+  <path d="m6 6 12 12" /></symbol>
+<symbol id="i-circle-check-big" viewBox="0 0 24 24"><path d="M21.801 10A10 10 0 1 1 17 3.335" />
+  <path d="m9 11 3 3L22 4" /></symbol>
+<symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M10 9H8" />
+  <path d="M16 13H8" />
+  <path d="M16 17H8" /></symbol>
+<symbol id="i-clipboard-check" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+  <path d="m9 14 2 2 4-4" /></symbol>
+<symbol id="i-book-marked" viewBox="0 0 24 24"><path d="M10 2v7.751a.25.25 0 0 0 .407.195l2.28-1.834a.5.5 0 0 1 .627 0l2.28 1.834A.25.25 0 0 0 16 9.751V2" />
+  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /></symbol>
+<symbol id="i-circle-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" />
+  <path d="M12 17h.01" /></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+  <circle cx="12" cy="12" r="6" />
+  <circle cx="12" cy="12" r="2" /></symbol>
+</svg>
+<aside id="rail">
+ <a class="brand" href="#home"><img src="mark.svg" alt="" width="38" height="38"><div>四海皮带<small>SIHAI BELT</small></div></a>
+ <nav id="nav" aria-label="主导航 / Navigation"></nav>
+ <div id="storage"></div>
+</aside>
+<div id="shade"></div>
 <header>
- <div class="top">
-  <div class="brand">四海皮带 · 业务看板<small>Sihai Belt · Sales Desk</small></div>
-  <div class="lang" role="group" aria-label="Language"><button data-l="zh">中文</button><button data-l="both">中 / EN</button><button data-l="en">EN</button></div>
- </div>
- <nav><div class="scroll" id="nav"></div></nav>
+ <button class="bare" id="toggle" aria-controls="rail" aria-label="切换导航 / Toggle navigation"></button>
+ <div class="crumb"></div>
+ <button id="finder"></button>
+ <div class="lang" role="group" aria-label="Language"><button data-l="zh">中文</button><button data-l="both">双语</button><button data-l="en">EN</button></div>
+ <button id="theme" class="bare" aria-label="切换主题 / Switch theme"></button>
 </header>
+<dialog id="searchBox" aria-label="搜索 / Search">
+ <div class="query"><input type="search" id="query" autocomplete="off" aria-label="Search"><button id="dismiss" class="bare" aria-label="关闭 / Close"></button></div>
+ <div id="results"></div>
+</dialog>
 <main>
 <section id="home"><p>加载中… Loading…</p></section>
 <section id="learn"></section><section id="products"></section><section id="lookup"></section><section id="comp"></section>
 <section id="pipeline"></section><section id="playbook"></section><section id="tools"></section><section id="exam"></section>
 <section id="files"></section><section id="glossary"></section>
 </main>
-<div class="ovl" id="ovl"><div class="panel" id="panel"></div></div>
+<div class="ovl" id="ovl"><div class="panel" id="panel" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div id="lb"><img alt=""></div>
-<div id="toast"></div>
+<div role="status" id="toast"></div>
 <script src="data.js"></script>
 <script src="bank.js"></script>
+<script src="drive.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
