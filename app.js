@@ -93,7 +93,7 @@ const searchDesk=()=>{
    if(matches(z,e,id))hits.push(`<a href="#${id}">${icon(i)}${b(z,e)}</a>`);
  }
  if(term){
-   for(const c of Object.values(customers)){
+   for(const c of sales.records()){
      if(matches(c.name,c.country,c.contact,c.products))hits.push(`<button data-open="${esc(c.id)}">${icon('users-round')}${esc(c.name)}</button>`);
    }
    for(const [id,z,e] of allTasks){
@@ -212,13 +212,13 @@ const STAGES=[
 const OFF=[{k:'hold',z:'暂停/无回复',e:'Paused / no reply'},{k:'lost',z:'流失/拒绝',e:'Lost / declined'}];
 const ALLST=[...STAGES,...OFF];
 const stName=k=>{const s=ALLST.find(x=>x.k===k)||STAGES[0];return b(s.z,s.e)};
-const CTYPES=[['dist','经销商/批发商','Distributor / wholesaler'],['brand','品牌/零售渠道','Brand / retail'],['oem','主机厂/配套厂','OEM / equipment maker'],['other','其他/待确认','Other / unconfirmed']];
+const CTYPES=Object.entries(window.sihaiRoutes).map(([k,[name]],i)=>[k,name,['Importer / wholesaler','Parts brand','OEM','Regional distributor','Equipment dealer','Repair shop','Commercial fleet','E-commerce','Referral partner','Retail','Parts stockist','Other / unconfirmed'][i]]);
 
 /* ---------- storage ---------- */
 let customers={},progress={},compNotes={},db=null;
 try{customers=JSON.parse(localStorage.getItem('sh-cust')||'{}');progress=JSON.parse(localStorage.getItem('sh-prog')||'{}');compNotes=JSON.parse(localStorage.getItem('sh-comp')||'{}')}catch(e){}
 const cacheLocal=()=>{try{localStorage.setItem('sh-cust',JSON.stringify(customers));localStorage.setItem('sh-prog',JSON.stringify(progress));localStorage.setItem('sh-comp',JSON.stringify(compNotes))}catch(e){}};
-const saveCust=async c=>{c.updated=new Date().toISOString();customers[c.id]=c;cacheLocal();if(db){try{await db.doc('customers/'+c.id).set(c)}catch(e){toast('保存失败 Save failed')}}renderAll()};
+const saveCust=c=>{c.updated=new Date().toISOString();try{localStorage.setItem('sh-cust',JSON.stringify({...customers,[c.id]:c}))}catch(e){toast('浏览器空间不足，未能保存，请先导出备份');return false}customers[c.id]=c;if(db){db.doc('customers/'+c.id).set(c).catch(()=>toast('云端保存失败'))}renderAll();return true};
 const delCust=async id=>{delete customers[id];cacheLocal();if(db){try{await db.doc('customers/'+id).delete()}catch(e){}}renderAll()};
 let progT;const saveProg=()=>{cacheLocal();clearTimeout(progT);progT=setTimeout(async()=>{if(db){try{await db.doc('meta/progress').set({done:progress})}catch(e){}}},400)};
 let compT;const saveComp=()=>{cacheLocal();clearTimeout(compT);compT=setTimeout(async()=>{if(db){try{await db.doc('meta/comp').set({notes:compNotes})}catch(e){}}},800)};
@@ -463,54 +463,17 @@ document.addEventListener('click',e=>{const p=e.target.closest('[data-peek]');if
 
 
 /* ---------- pipeline ---------- */
-let pView='board',pFilter='',orderedOnly=false;
-const nextOf=c=>c.nextDate||'';
-const isLate=c=>c.nextDate&&c.nextDate<today()&&c.stage!=='lost';
-const renderPipe=()=>{const cs=Object.values(customers).filter(c=>!orderedOnly||STAGES.findIndex(s=>s.k===c.stage)>=4).filter(c=>!pFilter||[c.name,c.country,c.contact,c.products].join(' ').toLowerCase().includes(pFilter.trim().toLowerCase()));
- const card=c=>`<button class="cc" data-open="${esc(c.id)}"><b>${esc(c.name)}</b><span class="muted">${esc(c.country||'')}${c.contact?' · '+esc(c.contact):''}</span><br>${c.next?esc(c.next):''} ${c.nextDate?`<span class="${isLate(c)?'late':''}">${esc(c.nextDate)}</span>`:''}</button>`;
- const blank=!Object.keys(customers).length;
- $('#pipeline').innerHTML=`<div class="cap pipelineTop"><h1>${b('客户跟进','Customer pipeline')}</h1>
- <button class="pri" id="addC">${icon('plus')}${b('新建客户','Add customer')}</button></div>
- <div class="row controls">
- <div class="switch"><button id="vB" aria-pressed="${pView==='board'}">${b('看板','Board')}</button><button id="vT" aria-pressed="${pView==='table'}">${b('列表','List')}</button></div>
- <button id="orders" aria-pressed="${orderedOnly}">${b('仅看已下单','Ordered only')}</button>
- <input type="search" id="pf" aria-label="搜索客户 / Search customers" placeholder="${L==='en'?'Search customers, contacts, models':'搜索客户、联系人、型号'}" value="${esc(pFilter)}">
- </div>
- ${blank?`<div class="surface blank">${emptyArt}
-  <h2>${b('添加第一位客户','Add your first customer')}</h2>
-  <p>${b('记录下一步和截止日期，工作总览会自动提醒你跟进。','Set a next step and due date for reminders on your overview.')}</p>
-  <div class="row"><button class="pri" id="firstCustomer">${b('新建客户','Add customer')}</button>
-  <button id="demo">${b('载入教学示例','Load example')}</button></div></div>`:
- !cs.length?`<div class="surface blank">${b('暂无匹配的客户','No matching customers')}<button id="clearCustomers">${b('清空筛选','Clear filters')}</button></div>`:
- pView==='board'?`<div class="board" tabindex="0">${ALLST.filter((s,i)=>!orderedOnly||(i>=4&&i<STAGES.length)).map(s=>{const l=cs.filter(c=>(c.stage||'s1')===s.k).sort((a,b)=>(nextOf(a)||'9').localeCompare(nextOf(b)||'9'));return`<div class="col"><h4>${b(s.z,s.e)} · ${l.length}</h4>${l.map(card).join('')}</div>`}).join('')}</div>`:
- `<div class="scroll"><table class="stack"><thead><tr><th>${b('公司','Company')}</th><th>${b('国家','Country')}</th><th>${b('类型','Type')}</th><th>${b('阶段','Stage')}</th><th>${b('下一步','Next step')}</th><th>${b('日期','Due')}</th></tr></thead><tbody>${cs.sort((a,b)=>(nextOf(a)||'9').localeCompare(nextOf(b)||'9')).map(c=>{const t=CTYPES.find(x=>x[0]===c.ctype);return`<tr><td><a href="#pipeline" data-open="${esc(c.id)}"><b>${esc(c.name)}</b></a></td><td>${esc(c.country)}</td><td>${t?b(t[1],t[2]):''}</td><td>${stName(c.stage)}</td><td>${esc(c.next)}</td><td class="${isLate(c)?'late':''}">${esc(c.nextDate)}</td></tr>`}).join('')}</tbody></table></div>`}`;
- $('#pipeline').insertAdjacentHTML('beforeend',`<p class="note storeMsg">${storeMsg()}</p>`);
- if($('#firstCustomer'))$('#firstCustomer').onclick=()=>openC(null);
- if($('#clearCustomers'))$('#clearCustomers').onclick=()=>{orderedOnly=false;pFilter='';renderPipe()};
- $('#orders').onclick=()=>{orderedOnly=!orderedOnly;renderPipe()};
- $('#addC').onclick=()=>openC(null);$('#vB').onclick=()=>{pView='board';renderPipe()};$('#vT').onclick=()=>{pView='table';renderPipe()};
- const filter=$('#pf');
- filter.oninput=e=>{
-   clearTimeout(renderPipe.t);
-   if(e.isComposing)return;
-   pFilter=filter.value;
-   renderPipe.t=setTimeout(()=>{
-     if(!filter.isConnected)return;
-     const focused=document.activeElement===filter,caret=filter.selectionStart;
-     renderPipe();
-     if(focused){$('#pf').focus({preventScroll:true});$('#pf').setSelectionRange(caret,caret)}
-   },180);
- };
- const d=$('#demo');if(d)d.onclick=()=>saveCust({id:'c'+Date.now(),name:'A Parts（教学示例 / training example）',country:'Poland',ctype:'dist',web:'aparts.example',contact:'Alex',role:'Buyer',email:'alex@aparts.example',source:'Google: "mower belts" distributor Poland',products:'4L104 × 120 pcs',stage:'s3',checks:{s1:{web:1,type:1,entry:1,who:1},s2:{m1:1,f3:1},s3:{oem:1}},next:'确认长度口径和图纸版本 Confirm length reference & drawing rev.',nextDate:today(),value:'286.5',log:[{d:today(),t:'客户询价 4L104，120条，尽快交货 Enquiry: 4L104, 120 pcs, ASAP'}],created:new Date().toISOString()});
-};
-document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){e.preventDefault();openC(o.dataset.open)}});
+const isLate=c=>c.nextDate&&c.nextDate<today()&&!['hold','lost'].includes(c.stage);
+const sales=window.createSalesDesk({getCustomers:()=>customers,saveCust,openC:id=>openC(id),today,addWork,esc,icon,toast,refreshHome:()=>renderHome()});
+const renderPipe=()=>sales.render();
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){e.preventDefault();sales.show(o.dataset.open)}});
 let cur=null,tab='s1';
-const openC=id=>{cur=id?structuredClone(customers[id]):{id:'c'+Date.now(),name:'',country:'',ctype:'dist',stage:'s1',checks:{},log:[],created:new Date().toISOString()};tab=cur.stage&&cur.stage.startsWith('s')?cur.stage:'s1';drawC();$('#ovl').classList.add('on');$('#ovl').scrollTop=0;$('#cn')?.focus({preventScroll:true})};
+const openC=id=>{cur=id?structuredClone(customers[id]):{id:'c'+Date.now(),name:'',country:'',ctype:'other',stage:'s1',checks:{},log:[],created:new Date().toISOString()};tab=cur.stage&&cur.stage.startsWith('s')?cur.stage:'s1';drawC();$('#ovl').classList.add('on');$('#ovl').scrollTop=0;$('#cn')?.focus({preventScroll:true})};
 const F=(k,z,e,type='text')=>`<label>${b(z,e)}<input data-f="${k}" ${k==='name'?'id="cn"':''} type="${type}" value="${esc(cur[k]||'')}"></label>`;
 const drawC=()=>{const draft=$('#lg')?.value||'';const c=cur;const st=STAGES.find(s=>s.k===tab);const ch=c.checks[tab]||{};
  const fu=c.firstSent?[3,7,14].map(n=>`<span class="pill">Day ${n}: ${addWork(c.firstSent,n)}</span>`).join(''):'';
  $('#panel').innerHTML=`<div class="row"><h2 style="margin:0;flex:1">${c.name?esc(c.name):b('新客户','New account')}</h2><button data-close>${b('关闭','Close')}</button></div>
- <div class="f2" style="margin-top:12px">${F('name','公司名','Company')}${F('country','国家/地区','Country')}
+ <div class="f2" style="margin-top:12px">${F('name','公司名','Company')}${F('country','国家/地区','Country')}${F('owner','负责人','Owner')}
  <label>${b('客户类型','Account type')}<select data-f="ctype">${CTYPES.map(t=>`<option value="${t[0]}" ${c.ctype===t[0]?'selected':''}>${localized(t[1],t[2])}</option>`).join('')}</select></label>
  <label>${b('当前阶段','Current stage')}<select data-f="stage">${ALLST.map(s=>`<option value="${s.k}" ${c.stage===s.k?'selected':''}>${localized(s.z,s.e)}</option>`).join('')}</select></label>
  ${F('web','网站','Website')}${F('source','来源（怎么找到的）','Source')}${F('contact','联系人','Contact')}${F('role','职位/职责','Role')}${F('email','邮箱','Email','email')}${F('phone','电话','Phone','tel')}
@@ -533,7 +496,7 @@ const drawC=()=>{const draft=$('#lg')?.value||'';const c=cur;const st=STAGES.fin
  $('#lg').value=draft;
  $('#lga').onclick=()=>{const v=$('#lg').value.trim();if(!v)return;cur.log=[...(cur.log||[]),{d:today(),t:v}];$('#lg').value='';drawC()};
  $('#toPB').onclick=()=>{closeOv();setTimeout(()=>document.getElementById('pb-'+tab)?.setAttribute('open',''),50)};
- $('#cs').onclick=()=>{if(!cur.name.trim()){$('#cn').focus();toast('请填写公司名 Company name required');return}saveCust(cur);closeOv();toast('已保存 Saved')};
+ $('#cs').onclick=()=>{if(!cur.name.trim()){$('#cn').focus();toast('请填写公司名 Company name required');return}sales.forget(cur.id);if(cur.ctype!==customers[cur.id]?.ctype){cur.inferred=false;if(cur.step?.startsWith("route_")){cur.step="route_"+cur.ctype;cur.next=window.sihaiFlow[cur.step].title;delete cur.pending}}if(cur.f){Object.assign(cur.f,{ctype:cur.ctype,model:cur.products,firstSent:cur.firstSent})}if(customers[cur.id]?.stage!==cur.stage){delete cur.step;delete cur.pending}if(saveCust(cur)){closeOv();sales.show(cur.id);toast('已保存 Saved')}};
  const cd=$('#cd');if(cd)cd.onclick=()=>{if(cd.dataset.sure){delCust(cur.id);closeOv()}else{cd.dataset.sure=1;cd.innerHTML=b('再点一次确认删除','Click again to delete')}};
 };
 
@@ -549,9 +512,9 @@ const emptyArt=`<svg viewBox="0 0 120 84" width="108" height="76" aria-hidden="t
  <circle cx="81" cy="57" r="16" fill="#3977f5" stroke="#e8f1ff" stroke-width="3"/><path d="m74 57 5 5 9 -10" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
 const renderHome=()=>{
- const cs=Object.values(customers), day=today(), end=addWork(day,5);
+ const cs=sales.records().filter(c=>!c.demo), day=today(), end=addWork(day,5);
  const n=allTasks.filter(t=>progress[t[0]]).length;
- const scheduled=cs.filter(c=>c.nextDate&&c.stage!=='lost').sort((a,b)=>a.nextDate.localeCompare(b.nextDate));
+ const scheduled=cs.filter(c=>c.nextDate&&!['lost','hold'].includes(c.stage)).sort((a,b)=>a.nextDate.localeCompare(b.nextDate));
  const due=scheduled.filter(c=>c.nextDate<=day);
  const soon=scheduled.filter(c=>c.nextDate>day&&c.nextDate<=end);
  const idx=c=>STAGES.findIndex(s=>s.k===c.stage);
@@ -571,7 +534,7 @@ const renderHome=()=>{
   ${drawing}
   <div class="date">${icon('calendar-days')}${b(date('zh-CN'),date('en-US'))}</div>
   <h1>${due.length?b(`有 ${due.length} 位客户待跟进`,`${due.length} follow-up${due.length===1?'':'s'} due`):b('今天没有到期任务','No follow-ups due today')}</h1>
-  <div class="actions"><button id="quickAdd">${icon('plus')}${b('新建客户','Add customer')}</button><a href="#lookup">${icon('scan-search')}${b('OEM 查询','OEM lookup')}</a></div>
+  <div class="actions"><a href="#pipeline">${icon("list-checks")}${b("销售工作台","Follow-ups")}</a><button id="quickAdd">${icon('plus')}${b('新建客户','Add customer')}</button><a href="#lookup">${icon('scan-search')}${b('OEM 查询','OEM lookup')}</a></div>
  </div>
  <div class="metrics">
   ${metric('pipeline','users-round','客户总数','Customers',cs.length)}
@@ -612,8 +575,7 @@ const renderHome=()=>{
  </div>`;
  $('#quickAdd').onclick=()=>openC(null);
  $('#home').querySelectorAll('a[href="#pipeline"]').forEach(link=>link.onclick=()=>{
-    orderedOnly=link.matches('.metric:nth-child(2)');
-    pFilter='';pView=orderedOnly?'table':'board';renderPipe();
+    sales.go(link.matches('.metric:nth-child(2)'),!!link.closest('.conversion'));
  });
  document.querySelectorAll('[data-range]').forEach(el=>el.onclick=()=>{
    horizon=el.dataset.range;renderHome();
